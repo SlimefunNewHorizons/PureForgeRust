@@ -55,6 +55,12 @@ jobs:
               echo "no $mod for ${{ matrix.mc }}" | tee -a "$GITHUB_STEP_SUMMARY"
             fi
           done
+      # Two habits of ModernFix confuse the test mod. It recommends LazyDFU on a screen that looks like an error, and it
+      # opens the "create world" screen one frame before its data is there. The test mod can click in that very frame.
+      - run: |
+          mkdir -p run/config
+          printf 'mixin.feature.warn_missing_perf_mods=false\nmixin.perf.skip_first_datapack_reload=false\n' \
+            > run/config/modernfix-mixins.properties
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
