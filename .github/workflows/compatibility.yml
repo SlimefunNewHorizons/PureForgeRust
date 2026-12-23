@@ -7,6 +7,10 @@ on:
       mods:
         description: Modrinth projects to install. The ones without a file for a Minecraft version are left out.
         default: embeddium ferrite-core modernfix immediatelyfast
+      leave_out:
+        description: Play without this mod, to see whether an error is its fault
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -29,6 +33,7 @@ jobs:
           - { mc: 26.3, java: 25 }
     steps:
       - name: Get the jar of the last good build
+        if: ${{ !inputs.leave_out }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -39,6 +44,7 @@ jobs:
         env:
           MODS: ${{ inputs.mods }}
         run: |
+          mkdir -p run/mods
           for mod in $MODS; do
             url=$(curl -sfG -A compatibility-test "https://api.modrinth.com/v2/project/$mod/version" \
               --data-urlencode 'loaders=["forge"]' --data-urlencode 'game_versions=["${{ matrix.mc }}"]' | jq -r '.[0].files[0].url // empty')
@@ -60,7 +66,8 @@ jobs:
           java: ${{ matrix.java }}
           modloader: forge
           mc-runtime-test: lexforge
-      - run: grep 'optimizations on, Rust library loaded' run/logs/latest.log | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: ${{ !inputs.leave_out }}
+        run: grep 'optimizations on, Rust library loaded' run/logs/latest.log | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
