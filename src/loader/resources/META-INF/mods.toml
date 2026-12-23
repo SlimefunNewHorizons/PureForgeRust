@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[${forge_major},)"
+license="GPL-3.0-only"
+issueTrackerURL="https://github.com/SlimefunNewHorizons/PureForgeRust/issues"
+
+[[mods]]
+modId="pureforgerust"
+version="${version}"
+displayName="PureForgeRust"
+displayURL="https://github.com/SlimefunNewHorizons/PureForgeRust"
+logoFile="icon.png"
+authors="Chagui68"
+description="Lower memory use and faster chunk loading for Forge, with a native Rust library."
+# Neither side needs the other one to have the mod.
+displayTest="IGNORE_ALL_VERSION"
+
+[[dependencies.pureforgerust]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"

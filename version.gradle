@@ -1,0 +1,7 @@
+// Forge runs these versions with Mojang's own names, so the jar needs no renaming.
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle'
+}
+
+apply from: "$rootDir/common.gradle"

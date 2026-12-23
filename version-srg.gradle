@@ -1,0 +1,37 @@
+// Forge runs Minecraft up to 1.20.4 with SRG names: compile against Mojang's names, then rename the jar and its mixins.
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle'
+	id 'net.minecraftforge.renamer'
+}
+
+apply from: "$rootDir/common.gradle"
+
+dependencies {
+	annotationProcessor "org.spongepowered:mixin:$mixin_version:processor"
+}
+
+processResources {
+	filesMatching('rustcore.mixins.json') {
+		filter { it.replace('"required": true,', '"required": true,\n  "refmap": "rustcore.refmap.json",') }
+	}
+}
+
+jar {
+	archiveClassifier = 'unmapped'
+}
+
+renamer.enableMixinRefmaps {
+	config 'rustcore.mixins.json'
+	refMap = 'rustcore.refmap.json'
+}
+renamer.classes(tasks.named('jar', Jar)) {
+	archiveClassifier = ''
+	mappings renamer.mixin.generatedMappings
+}
+renamer.mappings(minecraft.dependency.toSrg)
+
+// The renamer asks for Java 8, but runs on the Java of the game too. That saves a third JDK.
+tasks.named('renameJar') {
+	javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}

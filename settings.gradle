@@ -1,0 +1,24 @@
+pluginManagement {
+	repositories {
+		gradlePluginPortal()
+		maven {
+			name = 'Forge'
+			url = 'https://maven.minecraftforge.net/'
+		}
+	}
+	plugins {
+		id 'net.minecraftforge.gradle' version forgegradle_version
+		id 'net.minecraftforge.renamer' version renamer_version
+	}
+}
+
+rootProject.name = 'pureforgerust'
+
+// One subproject per Minecraft version. -Pmc=1.20.1,26.3 builds only those.
+def all = ['1.18.2', '1.19.2', '1.20.1', '1.21.1', '1.21.4', '26.1.2', '26.3']
+def wanted = providers.gradleProperty('mc').map { it.split(',') as List }.getOrElse(all)
+wanted.each { v ->
+	include v
+	project(":$v").projectDir = file("versions/$v")
+	project(":$v").buildFileName = v in ['1.18.2', '1.19.2', '1.20.1'] ? '../../version-srg.gradle' : '../../version.gradle'
+}
