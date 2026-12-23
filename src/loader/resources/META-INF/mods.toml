@@ -10,7 +10,7 @@ displayName="PureForgeRust"
 displayURL="https://github.com/SlimefunNewHorizons/PureForgeRust"
 logoFile="icon.png"
 authors="Chagui68"
-description="Lower memory use and faster chunk loading for Forge, with a native Rust library."
+description="The same game in less memory, with a native Rust library."
 # Neither side needs the other one to have the mod.
 displayTest="IGNORE_ALL_VERSION"
 
