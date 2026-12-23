@@ -56,6 +56,9 @@ tasks.withType(Jar).configureEach {
 
 // These tests need no game. src/loader/test replaces the one class that does.
 sourceSets.test.java.srcDirs = [rootProject.file('src/test/java'), rootProject.file('src/loader/test/java')]
+if (number(minecraft_version) >= number('26.1')) {
+	sourceSets.test.java.exclude('**/EventListsTest.java') // Forge has a new event bus there.
+}
 
 dependencies {
 	testImplementation platform("org.junit:junit-bom:$junit_version")

@@ -12,7 +12,7 @@ public final class Platform {
 	public static final String ID = "rustcore-test";
 	public static final String NAME = "Test";
 	public static final Logger LOG = LoggerFactory.getLogger(NAME);
-	static final boolean NESTED_JARS_IN_MEMORY = true;
+	static final boolean LOADER_KEEPS_COPIES = true;
 	private static final Path DIR = tempDir();
 
 	public static Path gameDir() {
