@@ -41,7 +41,7 @@ What stood out:
 * **NightfallCraft needs 1.1 GB less.** The blocks of its structure templates were 466 MB of objects, and now they are compact arrays. Another 224 MB was data that Forge kept twice or empty, mostly JARs. C2ME for Forge never let go of the noise of 3,422 chunks, and now 232 remain.
 * **Java has more room.** In NightfallCraft the heap grew to its limit of 6 GB without the mod, and to 5.1 GB with it. While in the world, the garbage collector spent 22% of the time marking memory in the background without the mod and 4% with it. In Better MC it was 55% and 27%.
 * **Better MC gains less.** Other things fill its memory, such as 2.7 million block states, recipes and models, and PureForgeRust does not change those.
-* **Loading takes as long as before.** NightfallCraft reached the title screen after 164 seconds with the mod and after 165 without it.
+* **Loading time is not settled.** On a quiet computer NightfallCraft reached the title screen after 164 seconds with the mod and after 165 without it. On a busy one the same pair took 349 and 222 seconds, and an earlier build took 185 to 194 seconds instead of 170. The cause is not known yet.
 * **FPS and ticks** varied too much from game to game to show a difference.
 
 ## What It Optimizes
@@ -64,6 +64,7 @@ What stood out:
 * Decompresses saved chunks with Rust in less than half the time Java needs, and compresses them in 30% less time. The files stay in the vanilla format, so you can remove the mod at any time.
 * Unpacks saved chunks on worker threads instead of a single one (Minecraft 1.19.2 and newer).
 * Starts the game without preparing the converter for old worlds first. On Minecraft 1.18.2 the game finished loading 9 seconds sooner in the test. An old world still gets converted, and the converter is prepared then.
+* Large modpacks may start more slowly. [Tested in Modpacks](#tested-in-modpacks) has the times.
 * Leaves world generation alone: same seeds, same terrain.
 
 ### Smoother FPS & Server Ticks
