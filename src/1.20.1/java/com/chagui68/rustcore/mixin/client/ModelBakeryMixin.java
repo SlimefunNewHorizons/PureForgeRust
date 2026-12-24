@@ -1,5 +1,6 @@
 package com.chagui68.rustcore.mixin.client;
 
+import com.chagui68.rustcore.StateNames;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -17,6 +18,17 @@ abstract class ModelBakeryMixin {
 	@Shadow
 	@Final
 	private Map<?, ?> bakedCache;
+	@Shadow
+	@Final
+	private Map<?, ?> topLevelModels;
+	@Mutable
+	@Shadow
+	@Final
+	private Map<Object, Object> unbakedCache;
+	@Mutable
+	@Shadow
+	@Final
+	private Map<Object, Object> bakedTopLevelModels;
 	/** The text of every block's model list, as the JSON library read it. */
 	@Mutable
 	@Shadow
@@ -29,6 +41,11 @@ abstract class ModelBakeryMixin {
 		if (bakedCache instanceof HashMap) {
 			bakedCache.clear();
 			blockStateResources = Map.of();
+			StateNames.loader = models -> {
+				topLevelModels.clear();
+				unbakedCache = StateNames.drop(unbakedCache);
+				bakedTopLevelModels = models;
+			};
 		}
 	}
 }
