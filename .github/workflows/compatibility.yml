@@ -6,7 +6,7 @@ on:
     inputs:
       mods:
         description: Modrinth projects to install. The ones without a file for a Minecraft version are left out.
-        default: embeddium ferrite-core modernfix immediatelyfast
+        default: embeddium oculus ferrite-core modernfix immediatelyfast
       leave_out:
         description: Play without this mod, to see whether an error is its fault
         type: boolean
@@ -73,7 +73,9 @@ jobs:
           modloader: forge
           mc-runtime-test: lexforge
       - if: ${{ !inputs.leave_out }}
-        run: grep 'optimizations on, Rust library loaded' run/logs/latest.log | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          grep 'optimizations on, Rust library loaded' run/logs/latest.log | tee -a "$GITHUB_STEP_SUMMARY"
+          [ ! -f run/mods/oculus.jar ] || ! grep -q 'expire-shaders (' run/logs/latest.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:
