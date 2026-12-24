@@ -1,0 +1,34 @@
+package com.chagui68.rustcore.mixin.client;
+
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.resources.model.ModelBakery;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Forge keeps the model loader for mods that make a model later, and with it everything that only loading needed. */
+@Mixin(ModelBakery.class)
+abstract class ModelBakeryMixin {
+	@Shadow
+	@Final
+	private Map<?, ?> bakedCache;
+	/** The text of every block's model list, as the JSON library read it. */
+	@Mutable
+	@Shadow
+	@Final
+	private Map<?, ?> blockStateResources;
+
+	/** The game asks for the groups once, when all models are ready. ModernFix brings another map if it still needs all this. */
+	@Inject(method = "getModelGroups", at = @At("HEAD"))
+	private void rustcore$free(CallbackInfoReturnable<?> info) {
+		if (bakedCache instanceof HashMap) {
+			bakedCache.clear();
+			blockStateResources = Map.of();
+		}
+	}
+}
