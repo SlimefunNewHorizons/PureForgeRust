@@ -14,35 +14,37 @@ This is the same game without and with PureForgeRust. No other mod was installed
 
 | Minecraft | Scene | Whole game | Java heap |
 | --- | --- | --- | --- |
-| 1.18.2 | Title screen | 2,292 → 904 MB (−61%) | 371 → 225 MB (−39%) |
-| 1.19.2 | Title screen | 1,344 → 986 MB (−27%) | 272 → 255 MB (−6%) |
-| 1.20.1 | World, render distance 12 | 2,524 → 1,665 MB (−34%) | 624 → 449 MB (−28%) |
-| 26.1.2 | World, render distance 12 | 3,511 → 3,521 MB (+0%) | 617 → 550 MB (−11%) |
+| 1.18.2 | Title screen | 2,252 → 642 MB (−71%) | 371 → 186 MB (−50%) |
+| 1.19.2 | Title screen | 1,247 → 702 MB (−44%) | 272 → 206 MB (−24%) |
+| 1.20.1 | World, render distance 12 | 2,447 → 1,516 MB (−38%) | 620 → 445 MB (−28%) |
+| 26.1.2 | World, render distance 12 | 3,511 → 3,400 MB (−3%) | 619 → 537 MB (−13%) |
 
-*Whole game* is what the system counts after five quiet minutes. *Java heap* is what remains there after a full garbage collection. The numbers are means of a few games on Linux, some of a single one, with development builds of version 1.0. Minecraft versions that are not in the table were not measured.
+*Whole game* is what the system counts after five quiet minutes. *Java heap* is what remains there after a full garbage collection. The numbers are means of two to eight games each, on Linux. Minecraft versions that are not in the table were not measured.
 
 Since Minecraft 26.1 the launcher uses a garbage collector (ZGC) that holds on to its memory, so there only the heap has more room.
 
-Creating or opening a world took about as long as before. What you gain depends on your mods, hardware, JVM flags and world.
+Creating a world took as long as before, and opening one took 0.2 seconds longer on average. What you gain depends on your mods, hardware, JVM flags and world.
 
 ## Tested in Modpacks
 
-Each pack was played twice on the same computer (Windows 11, 4 cores, 20 GB of RAM), once without and once with PureForgeRust. A script did the same in every game: it created a new world with the same seed, waited, moved 1,920 blocks away in six jumps, and waited again.
+Each pack was played without and with PureForgeRust on the same computer (Windows 11, 4 cores, 20 GB of RAM). A script did the same in every game: it created a new world with the same seed, waited, moved 1,920 blocks away in six jumps, and waited again.
 
 | Modpack | Limit for Java | Needed by Java | Objects in memory | Whole game |
 | --- | --- | --- | --- | --- |
-| NightfallCraft (1.20.1, 200 mods) | 6 GB | 2,708 → 1,598 MB (−41%) | 65.6 → 34.1 million (−48%) | 10,419 → 8,932 MB (−14%) |
+| NightfallCraft (1.20.1, 200 mods) | 6 GB | 2,708 → 1,622 MB (−40%) | 65.6 → 34.5 million (−47%) | 10,419 → 8,454 MB (−19%) |
+| NightfallCraft (1.20.1, 200 mods) | 4 GB | 2,447 → 1,684 MB (−31%) | 56.7 → 35.9 million (−37%) | 8,269 → 7,770 MB (−6%) |
 | Better MC BMC4 (1.20.1, 386 mods) | 6 GB | 4,096 → 3,779 MB (−8%) | 88.3 → 81.4 million (−8%) | 11,747 → 11,235 MB (−4%) |
 
-*Needed by Java* is what a full garbage collection left at the end. *Whole game* is the memory that Windows had set aside for the game just before. These are single games with a development build of version 1.0, so a small difference proves nothing.
+*Needed by Java* is what a full garbage collection left at the end. *Whole game* is the memory that Windows had set aside for the game just before. Each line compares two single games, so a small difference proves nothing.
 
 What stood out:
 
-* **NightfallCraft needs 1.1 GB less.** The blocks of its structure templates were 466 MB of objects, and now they are compact arrays. Another 224 MB was data that Forge kept twice or empty, mostly JARs. C2ME for Forge never let go of the noise of 3,422 chunks, and now 232 remain.
-* **Java has more room.** In NightfallCraft the heap grew to its limit of 6 GB without the mod, and to 5.1 GB with it. While in the world, the garbage collector spent 22% of the time marking memory in the background without the mod and 4% with it. In Better MC it was 55% and 27%.
-* **Better MC gains less.** Other things fill its memory, such as 2.7 million block states, recipes and models, and PureForgeRust does not change those.
-* **Loading time is not settled.** On a quiet computer NightfallCraft reached the title screen after 164 seconds with the mod and after 165 without it. On a busy one the same pair took 349 and 222 seconds, and an earlier build took 185 to 194 seconds instead of 170. The cause is not known yet.
-* **FPS and ticks** varied too much from game to game to show a difference.
+* **NightfallCraft needs about 1 GB less.** In three games each with 6 GB, some of them with earlier builds, Java needed 1.6 to 1.7 GB with the mod and 2.7 GB without it. The whole game took 8.5 to 9.2 GB instead of 9.5 to 10.4 GB.
+* **Where the difference comes from.** The blocks of its structure templates were 466 MB of objects, and now they are compact arrays. Another 224 MB was data that Forge kept twice or empty, mostly JARs. C2ME for Forge never let go of the noise of 3,422 chunks, and now 280 remain.
+* **With 4 GB the heap no longer ran full.** Without the mod it was completely full once, and the game stood still for 1.6 seconds to clean it up. With the mod that did not happen, and the longest pause was 0.2 seconds. In about the same time in the world, the garbage collector went through the whole heap 21 times instead of 40.
+* **Better MC gains less.** Other things fill its memory, such as 2.7 million block states, recipes and models, and PureForgeRust does not change those. It was played with an earlier build and with one limit only.
+* **Loading takes as long as before.** NightfallCraft reached the title screen after 164, 148 and 152 seconds with the mod, and after 165, 153 and 151 seconds without it. Two more pairs are left out, because other programs kept the computer busy: 349 and 222 seconds, and 260 and 190 seconds.
+* **FPS and ticks** are not compared, because the computer was also used for other things during some of the games.
 
 ## What It Optimizes
 
@@ -64,13 +66,12 @@ What stood out:
 * Decompresses saved chunks with Rust in less than half the time Java needs, and compresses them in 30% less time. The files stay in the vanilla format, so you can remove the mod at any time.
 * Unpacks saved chunks on worker threads instead of a single one (Minecraft 1.19.2 and newer).
 * Starts the game without preparing the converter for old worlds first. On Minecraft 1.18.2 the game finished loading 9 seconds sooner in the test. An old world still gets converted, and the converter is prepared then.
-* Large modpacks may start more slowly. [Tested in Modpacks](#tested-in-modpacks) has the times.
 * Leaves world generation alone: same seeds, same terrain.
 
 ### Smoother FPS & Server Ticks
 
 * Takes no debug lock on every block change.
-* Leaves the garbage collector less to scan. In the 1.20.1 world of the first table it was 8.6 instead of 10.4 million objects.
+* Leaves the garbage collector less to scan. In the 1.20.1 world of the first table it was 8.5 instead of 10.4 million objects.
 * Does not touch rendering. For more FPS, add a rendering mod such as Embeddium.
 
 ## Compatibility
