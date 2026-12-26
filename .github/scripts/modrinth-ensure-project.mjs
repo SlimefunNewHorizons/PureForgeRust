@@ -1,7 +1,6 @@
 // Se asegura de que el proyecto exista en Modrinth, DENTRO DE LA ORGANIZACION, y devuelve su id.
 // Es el script de los demas repos de Slimefun: New Horizons, adaptado a este mod:
 //   - Enlaza Ko-fi y no enlaza Discord.
-//   - Declara el contenido hecho con IA (norma 6.1 de Modrinth).
 //   - El icono es el logo del README, y no sube galeria.
 //   - Cualquier error detiene la publicacion.
 
@@ -61,19 +60,6 @@ if (!organizacion) {
 }
 
 let proyecto = await pedir('GET', `${V2}/project/${SLUG}`);
-
-// Una sola vez: retira la declaracion que puso este script. La que haya escrito el autor se respeta.
-{
-  const url = `${V3}/project/${proyecto.id}/disclosures`;
-  const leer = async () => (await pedir('GET', url)).disclosures;
-  const antes = await leer();
-  console.log('Antes:', JSON.stringify(antes));
-  if (antes.some(d => d.type === 'ai_content' && d.note === 'An AI assistant wrote the code and the texts and drew the frame of the logo. Automated runs play every build in the real game.')) {
-    await pedir('PATCH', url, { set: [], remove: ['ai_content'] });
-  }
-  console.log('Despues:', JSON.stringify(await leer()));
-  process.exit(0);
-}
 if (proyecto) {
   await pedir('PATCH', `${V2}/project/${proyecto.id}`, ficha);
   console.log('Ficha sincronizada con el README.');
@@ -98,15 +84,6 @@ if (!proyecto.icon_url) {
   await pedir('PATCH', `${V2}/project/${proyecto.id}/icon?ext=png`, new Blob([logo], { type: 'image/png' }));
   console.log('Icono subido.');
 }
-
-await pedir('PATCH', `${V3}/project/${proyecto.id}/disclosures`, {
-  set: [{
-    type: 'ai_content',
-    uses: ['code', 'assets', 'text'],
-    note: 'An AI assistant wrote the code and the texts and drew the frame of the logo. Automated runs play every build in the real game.',
-  }],
-  remove: [],
-});
 
 appendFileSync(process.env.GITHUB_OUTPUT, `project_id=${proyecto.id}\n`);
 console.log(`Proyecto en uso: ${proyecto.slug} (${proyecto.id})`);
