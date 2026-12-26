@@ -61,6 +61,19 @@ if (!organizacion) {
 }
 
 let proyecto = await pedir('GET', `${V2}/project/${SLUG}`);
+
+// Una sola vez: retira la declaracion que puso este script. La que haya escrito el autor se respeta.
+{
+  const url = `${V3}/project/${proyecto.id}/disclosures`;
+  const leer = async () => (await pedir('GET', url)).disclosures;
+  const antes = await leer();
+  console.log('Antes:', JSON.stringify(antes));
+  if (antes.some(d => d.type === 'ai_content' && d.note === 'An AI assistant wrote the code and the texts and drew the frame of the logo. Automated runs play every build in the real game.')) {
+    await pedir('PATCH', url, { set: [], remove: ['ai_content'] });
+  }
+  console.log('Despues:', JSON.stringify(await leer()));
+  process.exit(0);
+}
 if (proyecto) {
   await pedir('PATCH', `${V2}/project/${proyecto.id}`, ficha);
   console.log('Ficha sincronizada con el README.');
