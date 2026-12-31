@@ -104,6 +104,8 @@ You do not need to install Rust. Everything is inside the JAR:
 
 PureForgeRust works on clients and dedicated servers, and only one side needs it. It is made for Forge, not for NeoForge.
 
+**Minecraft 26.4.1** needs version 1.1.1 or newer. Version 1.1 cannot load a world there.
+
 Back up your worlds before you install or update any mod, and report problems on [GitHub](https://github.com/SlimefunNewHorizons/PureForgeRust/issues).
 
 ## FAQ
