@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryUsage;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
@@ -42,11 +43,14 @@ public final class RustCore {
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-		slimLoader();
 		// Like vanilla's /seed: free to use in your own world, operators only on a server. Newer versions also ask
 		// with a source that has no server, to tell the client which commands are restricted.
-		LiteralArgumentBuilder<CommandSourceStack> root = LiteralArgumentBuilder.<CommandSourceStack>literal(Platform.ID)
-				.requires(source -> Chat.isOperator(source) || source.getServer() != null && !source.getServer().isDedicatedServer());
+		register(dispatcher, source -> Chat.isOperator(source) || source.getServer() != null && !source.getServer().isDedicatedServer());
+	}
+
+	public static void register(CommandDispatcher<CommandSourceStack> dispatcher, Predicate<CommandSourceStack> allowed) {
+		slimLoader();
+		LiteralArgumentBuilder<CommandSourceStack> root = LiteralArgumentBuilder.<CommandSourceStack>literal(Platform.ID).requires(allowed);
 		add(root, "status", RustCore::status);
 		add(root, "memory", RustCore::memory);
 		add(root, "diagnostics", RustCore::diagnostics);

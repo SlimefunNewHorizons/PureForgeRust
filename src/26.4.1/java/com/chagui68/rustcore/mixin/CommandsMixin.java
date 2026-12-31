@@ -3,6 +3,7 @@ package com.chagui68.rustcore.mixin;
 import com.chagui68.rustcore.RustCore;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +17,8 @@ abstract class CommandsMixin {
 	@Inject(method = "registerVanillaCommands", at = @At("TAIL"))
 	private static void rustcore$register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection side,
 			CommandBuildContext context, CallbackInfo ci) {
-		RustCore.register(dispatcher);
+		// Since 26.4 the game refuses to load a world when a command has any other kind of condition.
+		RustCore.register(dispatcher, Commands.hasPermission(
+				side == Commands.CommandSelection.INTEGRATED ? CommandPermissionLevels.LEVEL_ALL : CommandPermissionLevels.LEVEL_GAMEMASTERS));
 	}
 }
